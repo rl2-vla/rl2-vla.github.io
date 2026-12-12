@@ -354,6 +354,41 @@
     els.push(S('line', { x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph, stroke: '#111111', strokeWidth: 1.5 }));
     return h('div', { style: { width: '100%' } }, [S('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', style: { display: 'block', overflow: 'visible' } }, els)]);
   }
+  /* ---------- autoplay fallback ----------
+     iOS refuses muted autoplay in some states (Low Power Mode, "Auto-Play Video
+     Previews" off), leaving clips frozen on their first frame. Refused clips are
+     collected and started from the next tap, which iOS accepts as a user gesture. */
+  var blockedVids = [], unlockArmed = false, autoplayHint = null;
+  function safePlay(v) {
+    var p = v.play();
+    if (p && p.catch) p.catch(function (e) {
+      if (!e || e.name !== 'NotAllowedError') return;
+      if (blockedVids.indexOf(v) < 0) blockedVids.push(v);
+      armAutoplayUnlock();
+    });
+  }
+  function armAutoplayUnlock() {
+    if (unlockArmed) return;
+    unlockArmed = true;
+    if (!autoplayHint) {
+      autoplayHint = h('div', { style: { position: 'fixed', left: '50%', bottom: '18px', transform: 'translateX(-50%)', zIndex: '200', padding: '9px 16px', borderRadius: '999px', background: '#1A8341', color: '#F9F9F7', fontFamily: "'Chakra Petch'", fontSize: '11px', fontWeight: '600', letterSpacing: '0.08em', textTransform: 'uppercase', boxShadow: '0 4px 14px rgba(0,0,0,0.18)', pointerEvents: 'none' } }, ['Tap to play videos']);
+      document.body.appendChild(autoplayHint);
+    }
+    autoplayHint.style.display = 'block';
+    var unlock = function () {
+      document.removeEventListener('touchend', unlock, true);
+      document.removeEventListener('click', unlock, true);
+      unlockArmed = false;
+      autoplayHint.style.display = 'none';
+      var vs = blockedVids; blockedVids = [];
+      // play inside the gesture; the scroll gating pauses anything that shouldn't roll
+      vs.forEach(function (v) { if (document.body.contains(v)) safePlay(v); });
+      syncGalleryPlayback();
+    };
+    document.addEventListener('touchend', unlock, true);
+    document.addEventListener('click', unlock, true);
+  }
+
   /* ---------- viewport gating for the video sections ----------
      Clips only roll while the block holding them owns a real share of the screen:
      scrolling into a section starts its videos, scrolling on to the next one
@@ -400,7 +435,7 @@
       if (!was && (v.ended || v.currentTime > 0.5)) galleryRewind(v);
       // finished while on screen — hold the last frame, don't roll it again
       else if (v.ended) return;
-      if (v.paused) v.play().catch(function () {});
+      if (v.paused) safePlay(v);
     });
   }
   function galleryPlaying() {
@@ -539,7 +574,8 @@
     // metadata (not media data) up front: the auto-rotation sizes a tab's turn from the
     // longest clip in it, so every duration has to be known before the clock starts —
     // headers are cheap next to the 10-25 MB rollouts, which only download on play()
-    var v = h('video', { preload: 'metadata', src: GVID + encodeURI(src) });
+    // #t=0.001 makes iOS paint the first frame instead of black while the clip waits
+    var v = h('video', { preload: 'metadata', src: GVID + encodeURI(src) + '#t=0.001' });
     // no loop: each rollout plays through once and holds on its last frame until the
     // tab's turn (sized by the longest clip) is up
     v.muted = true; v.loop = false; v.playsInline = true;
@@ -597,7 +633,7 @@
   function baseT() { var t = 0; demo.tops.forEach(function (v) { if (v) t = Math.max(t, v.currentTime || 0); }); return t; }
   function phaseVids() { return demo.phase === 'baseline' ? demo.tops : [demo.cam, demo.plot]; }
   function idleVids() { return demo.phase === 'baseline' ? [demo.cam, demo.plot] : demo.tops; }
-  function demoPlay() { phaseVids().forEach(function (v) { if (v) v.play().catch(function () {}); }); idleVids().forEach(function (v) { if (v) v.pause(); }); }
+  function demoPlay() { phaseVids().forEach(function (v) { if (v) safePlay(v); }); idleVids().forEach(function (v) { if (v) v.pause(); }); }
   function demoPause() { [demo.cam, demo.plot].concat(demo.tops).forEach(function (v) { if (v) v.pause(); }); }
   function demoSyncIcon() { var p = demo.playing && !demo.markerPause && !demo.endHold; if (demo.playIcon) demo.playIcon.style.display = p ? 'none' : 'block'; if (demo.pauseIcon) demo.pauseIcon.style.display = p ? 'block' : 'none'; }
   function updateStatusUI() {}
@@ -691,7 +727,7 @@
             demo.prevT = t;
           }
         } else {
-          demo.tops.forEach(function (v) { if (v && v.paused && !v.ended && !v.seeking) v.play().catch(function () {}); });
+          demo.tops.forEach(function (v) { if (v && v.paused && !v.ended && !v.seeking) safePlay(v); });
           var done = demo.tops.length && demo.tops.every(function (v) { return v.ended || (v.duration && isFinite(v.duration) && v.currentTime >= v.duration - 0.2); });
           if (done || (performance.now() - demo.phaseStart) > (topDur() + 1.6) * 1000) goProposed();
         }
@@ -704,7 +740,7 @@
         if (demo.inView && !wasP) { try { demo.tops.forEach(function (v) { if (v) v.currentTime = 0; }); } catch (e) {} }
         demo.tops.forEach(function (v) {
           if (!v) return;
-          if (demo.inView && demo.playing) { if (v.paused) v.play().catch(function () {}); }
+          if (demo.inView && demo.playing) { if (v.paused) safePlay(v); }
           else if (!v.paused) v.pause();
         });
       }
@@ -817,7 +853,7 @@
     // determine whether the demo is on screen right now (demoTick keeps this fresh afterwards)
     demo.inView = demoFigInView();
     // start baseline videos only when in view; prime hero pair, then add timeline ticks
-    if (demo.inView) demo.tops.forEach(function (v) { v.play().catch(function () {}); });
+    if (demo.inView) demo.tops.forEach(function (v) { safePlay(v); });
     demo.baseDur = 9;
     demo.fallback = setTimeout(function () { if (gen === demo.gen && !demo.ready) { demo.dur = Math.max(6, (demo.cam.duration || 8.4)); demo.ready = true; demoLoaders(false); setPhase('baseline'); if (demo.inView && demo.playing) demoPlay(); } }, 18000);
     Promise.all([prime(demo.cam), prime(demo.plot)]).then(function () {
@@ -872,7 +908,7 @@
   function svFmt(s) { s = Math.max(0, s || 0); var m = Math.floor(s / 60), sec = Math.floor(s % 60); return m + ':' + (sec < 10 ? '0' : '') + sec; }
   function svDur() { var d = 0; [samplesViz.cam, samplesViz.plot].forEach(function (v) { if (v && v.duration && isFinite(v.duration)) d = Math.max(d, v.duration); }); return d || 0; }
   function svSyncIcon() { if (samplesViz.playIcon) samplesViz.playIcon.style.display = samplesViz.playing ? 'none' : 'block'; if (samplesViz.pauseIcon) samplesViz.pauseIcon.style.display = samplesViz.playing ? 'block' : 'none'; }
-  function svPlay() { [samplesViz.cam, samplesViz.plot].forEach(function (v) { if (v) v.play().catch(function () {}); }); samplesViz.playing = true; svSyncIcon(); }
+  function svPlay() { [samplesViz.cam, samplesViz.plot].forEach(function (v) { if (v) safePlay(v); }); samplesViz.playing = true; svSyncIcon(); }
   function svPause() { [samplesViz.cam, samplesViz.plot].forEach(function (v) { if (v) v.pause(); }); samplesViz.playing = false; svSyncIcon(); }
   function svToggle() { if (!samplesViz.cam) return; if (samplesViz.playing) svPause(); else { if (samplesViz.cam.ended) svSeek(0); svPlay(); } }
   function svSeek(t) { try { if (samplesViz.cam) samplesViz.cam.currentTime = t; if (samplesViz.plot) samplesViz.plot.currentTime = t; } catch (e) {} }
