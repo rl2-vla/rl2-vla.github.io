@@ -202,6 +202,8 @@
     var pw = W - m.l - m.r, ph = H - m.t - m.b, names = Object.keys(cfg.tasks), ng = names.length, ns = cfg.series.length;
     var gw = pw / ng, bandPad = gw * 0.16, innerW = gw - bandPad * 2, bw = innerW / ns, ymax = cfg.ymax;
     var y = function (v) { return m.t + ph - (v / ymax) * ph; }, els = [], nt = cfg.ticks || 5;
+    var lblFs = mob ? 16.5 : 11;
+    if (mob && (state.activeBench === 'openvla_indomain' || /^polaris/.test(state.activeBench))) lblFs /= 1.5;
     for (var i = 0; i <= nt; i++) { var tk = ymax / nt * i, yy = y(tk);
       els.push(S('line', { x1: m.l, x2: m.l + pw, y1: yy, y2: yy, stroke: 'rgba(17,17,17,0.09)', strokeWidth: 1 }));
       els.push(S('text', { x: m.l - 9, y: yy + (mob ? 5.5 : 4), textAnchor: 'end', fontSize: mob ? 16.5 : 11, fill: '#737373', fontFamily: "'Chakra Petch'" }, [Math.round(tk)])); }
@@ -219,7 +221,7 @@
           els.push(S('line', { 'class': 'bar-anno', x1: ecx - cap, x2: ecx + cap, y1: eTop, y2: eTop, stroke: '#111111', strokeWidth: 1.1, 'stroke-opacity': 0.62 }));
           els.push(S('line', { 'class': 'bar-anno', x1: ecx - cap, x2: ecx + cap, y1: eBot, y2: eBot, stroke: '#111111', strokeWidth: 1.1, 'stroke-opacity': 0.62 }));
         }
-        if (state.grown) els.push(S('text', { 'class': 'bar-anno', x: bx + bw / 2, y: labelY, textAnchor: 'middle', fontSize: mob ? 16.5 : 11, fontFamily: "'Chakra Petch'", fill: ours ? '#1A8341' : '#525252', fontWeight: ours ? 700 : 600 }, [v]));
+        if (state.grown) els.push(S('text', { 'class': 'bar-anno', x: bx + bw / 2, y: labelY, textAnchor: 'middle', fontSize: lblFs, fontFamily: "'Chakra Petch'", fill: ours ? '#1A8341' : '#525252', fontWeight: ours ? 700 : 600 }, [v]));
       });
       wrap(nm, mob ? 10 : 13).forEach(function (ln, li) { els.push(S('text', { x: m.l + gi * gw + gw / 2, y: m.t + ph + (mob ? 30 + li * 29 : 19 + li * 13), textAnchor: 'middle', fontSize: mob ? 24.75 : 11, fill: '#404040', fontFamily: "'DM Sans'" }, [ln])); });
     });
