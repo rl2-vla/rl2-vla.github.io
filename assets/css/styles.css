@@ -130,6 +130,8 @@ pre{margin:0}
   .metrics-grid>div:first-child{grid-column:1/-1;order:1;text-align:center}
   .metric-num{font-size:clamp(20px,2.5vw,28px)!important}
   .pi-sym{color:#737373!important}
+  .metric-cap{color:#737373!important}
+  .pi-lc{text-transform:none}
 
   /* 3. poster figure: shrink the vertical padding on phones (desktop value is too large) */
   .fig1-box{padding:10px 0!important}

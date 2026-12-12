@@ -167,6 +167,9 @@
   function S(tag, attrs, kids) { return make(true, tag, attrs, kids); }
   function $(id) { return document.getElementById(id); }
   function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+  // all-caps labels turn π into capital Π, which phones render like an "n"; tagging it
+  // lets the mobile CSS keep it lowercase (matches the plain &pi; used elsewhere)
+  function piSafe(s) { return String(s).replace(/π/g, '<span class="pi-lc">π</span>'); }
   function wrap(s, max) { var w = String(s).split(' '), lines = [], cur = ''; w.forEach(function (x) { if ((cur + ' ' + x).trim().length > max) { if (cur) lines.push(cur); cur = x; } else cur = (cur ? cur + ' ' : '') + x; }); if (cur) lines.push(cur); return lines.slice(0, 3); }
   function scaler(dom, rng, log) { var d0 = dom[0], d1 = dom[1], r0 = rng[0], r1 = rng[1]; if (log) { var l0 = Math.log10(d0), l1 = Math.log10(d1); return function (v) { return r0 + ((Math.log10(v) - l0) / (l1 - l0)) * (r1 - r0); }; } return function (v) { return r0 + ((v - d0) / (d1 - d0)) * (r1 - r0); }; }
   function buildScale(dict, ks) { return Object.keys(dict).map(function (name) { return { name: name, color: scaleColor(name), dash: scaleDash(name), width: /ours/i.test(name) ? 3.2 : 1.7, data: ks.map(function (k) { return [k, dict[name][0] * Math.pow(k, dict[name][1])]; }) }; }); }
@@ -195,7 +198,7 @@
   var MQ_MOB = window.matchMedia ? window.matchMedia('(max-width:760px)') : null;
   function isMob() { return !!(MQ_MOB && MQ_MOB.matches); }
   function barChart(cfg) {
-    var W = 760, H = 440, m = { l: 44, r: 14, t: 24, b: 72 }, mob = isMob();
+    var mob = isMob(), W = 760, H = 440, m = { l: 44, r: 14, t: 24, b: mob ? 80 : 72 };
     var pw = W - m.l - m.r, ph = H - m.t - m.b, names = Object.keys(cfg.tasks), ng = names.length, ns = cfg.series.length;
     var gw = pw / ng, bandPad = gw * 0.16, innerW = gw - bandPad * 2, bw = innerW / ns, ymax = cfg.ymax;
     var y = function (v) { return m.t + ph - (v / ymax) * ph; }, els = [], nt = cfg.ticks || 5;
@@ -216,9 +219,9 @@
           els.push(S('line', { 'class': 'bar-anno', x1: ecx - cap, x2: ecx + cap, y1: eTop, y2: eTop, stroke: '#111111', strokeWidth: 1.1, 'stroke-opacity': 0.62 }));
           els.push(S('line', { 'class': 'bar-anno', x1: ecx - cap, x2: ecx + cap, y1: eBot, y2: eBot, stroke: '#111111', strokeWidth: 1.1, 'stroke-opacity': 0.62 }));
         }
-        if (state.grown) els.push(S('text', { 'class': 'bar-anno', x: bx + bw / 2, y: labelY, textAnchor: 'middle', fontSize: 11, fontFamily: "'Chakra Petch'", fill: ours ? '#1A8341' : '#525252', fontWeight: ours ? 700 : 600 }, [v]));
+        if (state.grown) els.push(S('text', { 'class': 'bar-anno', x: bx + bw / 2, y: labelY, textAnchor: 'middle', fontSize: mob ? 16.5 : 11, fontFamily: "'Chakra Petch'", fill: ours ? '#1A8341' : '#525252', fontWeight: ours ? 700 : 600 }, [v]));
       });
-      wrap(nm, 13).forEach(function (ln, li) { els.push(S('text', { x: m.l + gi * gw + gw / 2, y: m.t + ph + (mob ? 24 + li * 19.5 : 19 + li * 13), textAnchor: 'middle', fontSize: mob ? 16.5 : 11, fill: '#404040', fontFamily: "'DM Sans'" }, [ln])); });
+      wrap(nm, mob ? 10 : 13).forEach(function (ln, li) { els.push(S('text', { x: m.l + gi * gw + gw / 2, y: m.t + ph + (mob ? 30 + li * 29 : 19 + li * 13), textAnchor: 'middle', fontSize: mob ? 24.75 : 11, fill: '#404040', fontFamily: "'DM Sans'" }, [ln])); });
     });
     els.push(S('line', { x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph, stroke: '#111111', strokeWidth: 1.5 }));
     return h('div', { style: { width: '100%' } }, [S('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', style: { display: 'block', overflow: 'visible' } }, els)]);
@@ -273,7 +276,7 @@
     var tabs = $('bench-tabs'); clear(tabs);
     BENCH_TABS.forEach(function (t) {
       var id = t[0], a = id === state.activeBench;
-      tabs.appendChild(h('button', { 'data-id': id, onClick: function () { state.activeBench = id; renderBench(); }, style: { cursor: 'pointer', fontFamily: "'Chakra Petch'", fontSize: '10.5px', fontWeight: '500', letterSpacing: '0.04em', textTransform: 'uppercase', padding: '8px 11px', background: a ? '#111111' : '#F9F9F7', color: a ? '#F9F9F7' : '#111111', border: '1px solid #111111', borderRadius: '8px', transition: 'all .2s' } }, [t[1]]));
+      tabs.appendChild(h('button', { 'data-id': id, onClick: function () { state.activeBench = id; renderBench(); }, style: { cursor: 'pointer', fontFamily: "'Chakra Petch'", fontSize: '10.5px', fontWeight: '500', letterSpacing: '0.04em', textTransform: 'uppercase', padding: '8px 11px', background: a ? '#111111' : '#F9F9F7', color: a ? '#F9F9F7' : '#111111', border: '1px solid #111111', borderRadius: '8px', transition: 'all .2s' }, html: piSafe(t[1]) }));
     });
     var ser = $('bench-series'); clear(ser);
     bench.series.forEach(function (n) {
@@ -317,13 +320,13 @@
 
   /* ---------- combined scaling (samples × rephrases) horizontal bar chart ---------- */
   function hbarChart(cfg) {
-    var mob = isMob(), W = 820, H = 372, m = { l: mob ? 170 : 128, r: 150, t: 20, b: mob ? 54 : 40 };
+    var mob = isMob(), W = 820, H = 372, m = { l: mob ? 170 : 128, r: 150, t: 20, b: mob ? 64 : 40 };
     var pw = W - m.l - m.r, ph = H - m.t - m.b, ymax = cfg.ymax, ng = cfg.groups.length, ns = cfg.series.length;
     var x = function (v) { return m.l + (v / ymax) * pw; }, els = [];
     for (var t = 0; t <= ymax; t += 10) { var xx = x(t);
       els.push(S('line', { x1: xx, x2: xx, y1: m.t, y2: m.t + ph, stroke: 'rgba(17,17,17,0.09)', strokeWidth: 1 }));
       els.push(S('text', { x: xx, y: m.t + ph + (mob ? 24 : 20), textAnchor: 'middle', fontSize: mob ? 16.5 : 11, fill: '#737373', fontFamily: "'Chakra Petch'" }, [t])); }
-    els.push(S('text', { x: m.l + pw / 2, y: H - (mob ? 3 : 2), textAnchor: 'middle', fontSize: mob ? 16.5 : 11, fill: '#404040', fontFamily: "'DM Sans'" }, ['Success Rate (%)']));
+    els.push(S('text', { x: m.l + pw / 2, y: H - (mob ? 4 : 2), textAnchor: 'middle', fontSize: mob ? 24.75 : 11, fill: '#404040', fontFamily: "'DM Sans'" }, ['Success Rate (%)']));
     var gh = ph / ng;
     cfg.groups.forEach(function (grp, gi) {
       var gy0 = m.t + gi * gh, gpad = gh * 0.11, bgap = 4, bh = (gh - 2 * gpad - (ns - 1) * bgap) / ns, gyc = gy0 + gh / 2;
@@ -338,7 +341,7 @@
           els.push(S('line', { 'class': 'hbar-anno', x1: xl, x2: xr, y1: yc, y2: yc, stroke: '#111111', strokeWidth: 1.2, 'stroke-opacity': 0.62 }));
           els.push(S('line', { 'class': 'hbar-anno', x1: xl, x2: xl, y1: yc - cap, y2: yc + cap, stroke: '#111111', strokeWidth: 1.2, 'stroke-opacity': 0.62 }));
           els.push(S('line', { 'class': 'hbar-anno', x1: xr, x2: xr, y1: yc - cap, y2: yc + cap, stroke: '#111111', strokeWidth: 1.2, 'stroke-opacity': 0.62 })); }
-        els.push(S('text', { 'class': 'hbar-anno', x: x(Math.min(ymax, v + sd)) + 6, y: yc + 3.5, textAnchor: 'start', fontSize: 9.5, fontFamily: "'Chakra Petch'", fontWeight: 600, fill: '#525252' }, [v.toFixed(1)]));
+        els.push(S('text', { 'class': 'hbar-anno', x: x(Math.min(ymax, v + sd)) + 6, y: yc + (mob ? 5 : 3.5), textAnchor: 'start', fontSize: mob ? 14.25 : 9.5, fontFamily: "'Chakra Petch'", fontWeight: 600, fill: '#525252' }, [v.toFixed(1)]));
       });
       var ax = m.l + pw + 20, ty = gyc - 36, tx = ax + 42, ay = gyc + 20;
       var dx = tx - ax, dy = ty - ay, dlen = Math.sqrt(dx * dx + dy * dy), ux = dx / dlen, uy = dy / dlen, px = -uy, py = ux;
@@ -495,7 +498,7 @@
         h('div', { 'class': 'gal-head' }, [
           h('div', {}, [
             h('div', { style: { fontFamily: "'DM Sans'", fontWeight: '700', fontSize: '16px', color: '#111111' } }, [it.task]),
-            h('div', { style: { fontFamily: "'Chakra Petch'", fontSize: '10.5px', color: '#A3A3A3', marginTop: '3px', letterSpacing: '0.06em', textTransform: 'uppercase' }, html: it.env })
+            h('div', { style: { fontFamily: "'Chakra Petch'", fontSize: '10.5px', color: '#404040', marginTop: '3px', letterSpacing: '0.06em', textTransform: 'uppercase' }, html: piSafe(it.env) })
           ]),
           h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '7px' } }, [
             galStatRow('Rephrase', it.base, '#E27B33', 'RL<sup>2</sup> (Compose-Adaptive)', it.ours, '#1A8341'),
