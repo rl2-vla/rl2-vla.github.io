@@ -285,8 +285,8 @@
     <div style="font-family:'DM Sans';font-weight:700;font-size:20px;letter-spacing:-0.01em;text-transform:none;color:#111111;border-bottom:1px solid #111111;padding-bottom:10px">Limitations and Future Work</div>
     <div style="display:grid;grid-template-columns:1fr;gap:14px;margin-top:18px">
       <div style="background:#F9F9F7;border:1px solid #E2E2DC;border-radius:12px;padding:18px 20px">
-        <div class="fs18" style="font-family:'DM Sans';font-weight:700;font-size:18px;color:#1A8341">Steering Function</div>
-        <p style="font-family:'DM Sans';font-size:15px;line-height:1.68;color:#404040;margin:6px 0 0;text-align:left">RL<sup>2</sup> targets minimal inference overhead using lightweight steering models. Future work will benchmark against differentiable steering from larger models (i.e. VLMs, or other VLAs).</p>
+        <div class="fs18" style="font-family:'DM Sans';font-weight:700;font-size:18px;color:#1A8341">Intervention Strategy</div>
+        <p style="font-family:'DM Sans';font-size:15px;line-height:1.68;color:#404040;margin:6px 0 0;text-align:left">RL<sup>2</sup>'s binary intervention ignores failure severity. Future work could adapt guidance strength accordingly, and explore alternative signals (e.g. uncertainty) for when and how much to steer.</p>
       </div>
       <div style="background:#F9F9F7;border:1px solid #E2E2DC;border-radius:12px;padding:18px 20px">
         <div class="fs18" style="font-family:'DM Sans';font-weight:700;font-size:18px;color:#1A8341">Failure Detection</div>
@@ -294,7 +294,7 @@
       </div>
       <div style="background:#F9F9F7;border:1px solid #E2E2DC;border-radius:12px;padding:18px 20px">
         <div class="fs18" style="font-family:'DM Sans';font-weight:700;font-size:18px;color:#1A8341">Verifier</div>
-        <p style="font-family:'DM Sans';font-size:15px;line-height:1.68;color:#404040;margin:6px 0 0;text-align:left">RL<sup>2</sup> assumes a verifier that reliably selects among candidate actions. Future work will relax this by co-training the RL steering policy with the verifier to make action selection more robust.</p>
+        <p style="font-family:'DM Sans';font-size:15px;line-height:1.68;color:#404040;margin:6px 0 0;text-align:left">RL<sup>2</sup> assumes a robust verifier that effectively selects among its action candidates. Future work will establish the formal relationship between action verifier accuracy and downstream task success rates.</p>
       </div>
     </div>
   </div>
