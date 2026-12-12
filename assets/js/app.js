@@ -190,14 +190,18 @@
   function hideTip() { TT.box.style.display = 'none'; }
 
   /* ---------- charts ---------- */
+  // phones (same breakpoint as the mobile CSS) get 50% larger axis text; the charts
+  // are SVGs scaled to their container, so this has to be decided at render time
+  var MQ_MOB = window.matchMedia ? window.matchMedia('(max-width:760px)') : null;
+  function isMob() { return !!(MQ_MOB && MQ_MOB.matches); }
   function barChart(cfg) {
-    var W = 760, H = 440, m = { l: 44, r: 14, t: 24, b: 72 };
+    var W = 760, H = 440, m = { l: 44, r: 14, t: 24, b: 72 }, mob = isMob();
     var pw = W - m.l - m.r, ph = H - m.t - m.b, names = Object.keys(cfg.tasks), ng = names.length, ns = cfg.series.length;
     var gw = pw / ng, bandPad = gw * 0.16, innerW = gw - bandPad * 2, bw = innerW / ns, ymax = cfg.ymax;
     var y = function (v) { return m.t + ph - (v / ymax) * ph; }, els = [], nt = cfg.ticks || 5;
     for (var i = 0; i <= nt; i++) { var tk = ymax / nt * i, yy = y(tk);
       els.push(S('line', { x1: m.l, x2: m.l + pw, y1: yy, y2: yy, stroke: 'rgba(17,17,17,0.09)', strokeWidth: 1 }));
-      els.push(S('text', { x: m.l - 9, y: yy + 4, textAnchor: 'end', fontSize: 11, fill: '#737373', fontFamily: "'Chakra Petch'" }, [Math.round(tk)])); }
+      els.push(S('text', { x: m.l - 9, y: yy + (mob ? 5.5 : 4), textAnchor: 'end', fontSize: mob ? 16.5 : 11, fill: '#737373', fontFamily: "'Chakra Petch'" }, [Math.round(tk)])); }
     names.forEach(function (nm, gi) {
       var gx = m.l + gi * gw + bandPad;
       cfg.series.forEach(function (sn, si) {
@@ -214,25 +218,25 @@
         }
         if (state.grown) els.push(S('text', { 'class': 'bar-anno', x: bx + bw / 2, y: labelY, textAnchor: 'middle', fontSize: 11, fontFamily: "'Chakra Petch'", fill: ours ? '#1A8341' : '#525252', fontWeight: ours ? 700 : 600 }, [v]));
       });
-      wrap(nm, 13).forEach(function (ln, li) { els.push(S('text', { x: m.l + gi * gw + gw / 2, y: m.t + ph + 19 + li * 13, textAnchor: 'middle', fontSize: 11, fill: '#404040', fontFamily: "'DM Sans'" }, [ln])); });
+      wrap(nm, 13).forEach(function (ln, li) { els.push(S('text', { x: m.l + gi * gw + gw / 2, y: m.t + ph + (mob ? 24 + li * 19.5 : 19 + li * 13), textAnchor: 'middle', fontSize: mob ? 16.5 : 11, fill: '#404040', fontFamily: "'DM Sans'" }, [ln])); });
     });
     els.push(S('line', { x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph, stroke: '#111111', strokeWidth: 1.5 }));
     return h('div', { style: { width: '100%' } }, [S('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', style: { display: 'block', overflow: 'visible' } }, els)]);
   }
 
   function lineChart(cfg) {
-    var W = 560, H = 380, m = { l: 54, r: 14, t: 16, b: 48 };
+    var mob = isMob(), W = 560, H = 380, m = { l: mob ? 76 : 54, r: 14, t: 16, b: mob ? 58 : 48 };
     var pw = W - m.l - m.r, ph = H - m.t - m.b, sx = scaler(cfg.xDomain, [m.l, m.l + pw], cfg.xLog), sy = scaler(cfg.yDomain, [m.t + ph, m.t], cfg.yLog);
     var els = [], xf = cfg.xfmt || function (v) { return v; }, yf = cfg.yfmt || function (v) { return v; };
-    cfg.yTicks.forEach(function (t) { var yy = sy(t); els.push(S('line', { x1: m.l, x2: m.l + pw, y1: yy, y2: yy, stroke: 'rgba(17,17,17,0.09)' })); els.push(S('text', { x: m.l - 9, y: yy + 4, textAnchor: 'end', fontSize: 10.5, fill: '#737373', fontFamily: "'Chakra Petch'" }, [yf(t)])); });
-    cfg.xTicks.forEach(function (t) { var xx = sx(t); els.push(S('line', { x1: xx, x2: xx, y1: m.t, y2: m.t + ph, stroke: 'rgba(17,17,17,0.06)' })); els.push(S('text', { x: xx, y: m.t + ph + 18, textAnchor: 'middle', fontSize: 10.5, fill: '#737373', fontFamily: "'Chakra Petch'" }, [xf(t)])); });
+    cfg.yTicks.forEach(function (t) { var yy = sy(t); els.push(S('line', { x1: m.l, x2: m.l + pw, y1: yy, y2: yy, stroke: 'rgba(17,17,17,0.09)' })); els.push(S('text', { x: m.l - 9, y: yy + (mob ? 5.5 : 4), textAnchor: 'end', fontSize: mob ? 15.75 : 10.5, fill: '#737373', fontFamily: "'Chakra Petch'" }, [yf(t)])); });
+    cfg.xTicks.forEach(function (t) { var xx = sx(t); els.push(S('line', { x1: xx, x2: xx, y1: m.t, y2: m.t + ph, stroke: 'rgba(17,17,17,0.06)' })); els.push(S('text', { x: xx, y: m.t + ph + (mob ? 24 : 18), textAnchor: 'middle', fontSize: mob ? 15.75 : 10.5, fill: '#737373', fontFamily: "'Chakra Petch'" }, [xf(t)])); });
     cfg.series.forEach(function (s) { if (cfg.hiddenMap[s.name]) return; var d = s.data.map(function (p, i) { return (i ? 'L' : 'M') + sx(p[0]).toFixed(1) + ' ' + sy(p[1]).toFixed(1); }).join(' ');
       els.push(S('path', { d: d, fill: 'none', stroke: s.color, strokeWidth: s.width || 2, strokeDasharray: s.dash || '0', strokeLinecap: 'round', strokeLinejoin: 'round', opacity: (s.width >= 3) ? 1 : 0.92 })); });
     var lh = state.lineHover;
     if (lh && lh.chart === cfg.id) { var xx = sx(cfg.series[0].data[lh.idx][0]); els.push(S('line', { x1: xx, x2: xx, y1: m.t, y2: m.t + ph, stroke: 'rgba(17,17,17,0.4)', strokeDasharray: '3 3' }));
       cfg.series.forEach(function (s) { if (cfg.hiddenMap[s.name]) return; var p = s.data[lh.idx]; els.push(S('circle', { cx: sx(p[0]), cy: sy(p[1]), r: 3.4, fill: s.color, stroke: '#F9F9F7', strokeWidth: 1.4 })); }); }
-    els.push(S('text', { x: m.l + pw / 2, y: H - 3, textAnchor: 'middle', fontSize: 11, fill: '#404040', fontFamily: "'DM Sans'" }, [cfg.xLabel]));
-    els.push(S('text', { x: 15, y: m.t + ph / 2, textAnchor: 'middle', fontSize: 11, fill: '#404040', fontFamily: "'DM Sans'", transform: 'rotate(-90 15 ' + (m.t + ph / 2) + ')' }, [cfg.yLabel]));
+    els.push(S('text', { x: m.l + pw / 2, y: H - (mob ? 4 : 3), textAnchor: 'middle', fontSize: mob ? 16.5 : 11, fill: '#404040', fontFamily: "'DM Sans'" }, [cfg.xLabel]));
+    els.push(S('text', { x: 15, y: m.t + ph / 2, textAnchor: 'middle', fontSize: mob ? 16.5 : 11, fill: '#404040', fontFamily: "'DM Sans'", transform: 'rotate(-90 15 ' + (m.t + ph / 2) + ')' }, [cfg.yLabel]));
     els.push(S('rect', { x: m.l, y: m.t, width: pw, height: ph, fill: 'transparent', style: { cursor: 'crosshair' }, onMouseMove: function (e) { lineTip(e, cfg); }, onMouseLeave: lineTipOut }));
     return h('div', { style: { width: '100%' } }, [S('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', style: { display: 'block', overflow: 'visible' } }, els)]);
   }
@@ -313,18 +317,18 @@
 
   /* ---------- combined scaling (samples × rephrases) horizontal bar chart ---------- */
   function hbarChart(cfg) {
-    var W = 820, H = 372, m = { l: 128, r: 150, t: 20, b: 40 };
+    var mob = isMob(), W = 820, H = 372, m = { l: mob ? 170 : 128, r: 150, t: 20, b: mob ? 54 : 40 };
     var pw = W - m.l - m.r, ph = H - m.t - m.b, ymax = cfg.ymax, ng = cfg.groups.length, ns = cfg.series.length;
     var x = function (v) { return m.l + (v / ymax) * pw; }, els = [];
     for (var t = 0; t <= ymax; t += 10) { var xx = x(t);
       els.push(S('line', { x1: xx, x2: xx, y1: m.t, y2: m.t + ph, stroke: 'rgba(17,17,17,0.09)', strokeWidth: 1 }));
-      els.push(S('text', { x: xx, y: m.t + ph + 20, textAnchor: 'middle', fontSize: 11, fill: '#737373', fontFamily: "'Chakra Petch'" }, [t])); }
-    els.push(S('text', { x: m.l + pw / 2, y: H - 2, textAnchor: 'middle', fontSize: 11, fill: '#404040', fontFamily: "'DM Sans'" }, ['Success Rate (%)']));
+      els.push(S('text', { x: xx, y: m.t + ph + (mob ? 24 : 20), textAnchor: 'middle', fontSize: mob ? 16.5 : 11, fill: '#737373', fontFamily: "'Chakra Petch'" }, [t])); }
+    els.push(S('text', { x: m.l + pw / 2, y: H - (mob ? 3 : 2), textAnchor: 'middle', fontSize: mob ? 16.5 : 11, fill: '#404040', fontFamily: "'DM Sans'" }, ['Success Rate (%)']));
     var gh = ph / ng;
     cfg.groups.forEach(function (grp, gi) {
       var gy0 = m.t + gi * gh, gpad = gh * 0.11, bgap = 4, bh = (gh - 2 * gpad - (ns - 1) * bgap) / ns, gyc = gy0 + gh / 2;
       var lines = grp.name.indexOf('\n') !== -1 ? grp.name.split('\n') : wrap(grp.name, 16);
-      lines.forEach(function (ln, li) { els.push(S('text', { x: m.l - 50, y: gyc - (lines.length - 1) * 9 + li * 18 + 4, textAnchor: 'middle', fontSize: 14.5, fontFamily: "'DM Sans'", fontWeight: 600, fill: '#111111' }, [ln])); });
+      lines.forEach(function (ln, li) { els.push(S('text', { x: m.l - (mob ? 82 : 50), y: mob ? gyc - (lines.length - 1) * 13.5 + li * 27 + 6 : gyc - (lines.length - 1) * 9 + li * 18 + 4, textAnchor: 'middle', fontSize: mob ? 21.75 : 14.5, fontFamily: "'DM Sans'", fontWeight: 600, fill: '#111111' }, [ln])); });
       grp.vals.forEach(function (v, si) {
         var sn = cfg.series[si]; if (state.samplesHidden[sn]) return;
         var by = gy0 + gpad + si * (bh + bgap), col = cfg.colors[si], sd = grp.std[si], yc = by + bh / 2;
@@ -1045,6 +1049,8 @@
     initScrollCues();
     initTooltipGuards();
     initPosterLightbox();
+    // redraw the charts when crossing the phone breakpoint (rotation, window resize)
+    if (MQ_MOB) { var onMob = function () { renderBench(); renderSamples(); renderScaling(); }; if (MQ_MOB.addEventListener) MQ_MOB.addEventListener('change', onMob); else if (MQ_MOB.addListener) MQ_MOB.addListener(onMob); }
   }
 
   /* ---------- tooltip guards ---------- */
