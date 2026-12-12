@@ -428,17 +428,20 @@
     if (here && !galleryLive) { galleryVids.forEach(galleryRewind); scheduleGalleryAuto(); }
     galleryLive = here;
     galleryVids.forEach(function (v) {
-      if (!v) return;
-      var on = live && !!v.tileVisible, was = !!v.wasLive;
+      if (!v || v.pairFollower) return;
+      // a task's adaptive rollout and its failure-detection plot are gated as one unit
+      // (see galPair), so they always start, stop and restart together
+      var unit = v.partner ? [v, v.partner] : [v];
+      var on = live && unit.some(function (x) { return !!x.tileVisible; }), was = !!v.wasLive;
       v.wasLive = on;
-      if (!on) { if (!v.paused) v.pause(); return; }
+      if (!on) { unit.forEach(function (x) { x.held = false; if (!x.paused) x.pause(); }); return; }
       // Only the *transition* into view replays a clip: a tile scrolled back to starts
       // over instead of resuming or sitting on its frozen last frame. The 0.5s floor
       // stops a tile hovering at the visibility threshold from restarting repeatedly.
-      if (!was && (v.ended || v.currentTime > 0.5)) galleryRewind(v);
+      var rewind = !was && unit.some(function (x) { return x.ended || x.currentTime > 0.5; });
+      if (rewind) unit.forEach(function (x) { x.held = false; galleryRewind(x); });
       // finished while on screen — hold the last frame, don't roll it again
-      else if (v.ended) return;
-      if (v.paused) safePlay(v);
+      unit.forEach(function (x) { if (x.paused && !x.held && (rewind || !x.ended)) safePlay(x); });
     });
   }
   function galleryPlaying() {
@@ -532,6 +535,7 @@
         tab === 'ood_env' ? galGroup('Compose-Always', [galTile(it.composeAlways, 'Compose-Always', {})]) : null,
         galGroup('RL² Adaptive', [galTile(it.adaptive, 'Adaptive steering', { ours: true }), galTile(it.plot, 'Failure detection', { ours: true, plot: true })], true)
       ]);
+      galPair(galleryVids[galleryVids.length - 2], galleryVids[galleryVids.length - 1]);
       grid.appendChild(h('div', { 'class': 'gal-card hv-card' }, [
         h('div', { 'class': 'gal-head' }, [
           h('div', {}, [
@@ -571,6 +575,24 @@
       h('div', { 'class': 'gal-group-label', html: label.replace('²', '<sup>2</sup>') }),
       h('div', { 'class': 'gal-tiles' }, tiles)
     ]);
+  }
+  // The adaptive rollout and its failure-detection plot show the same run, so they roll in
+  // lockstep: syncGalleryPlayback starts them in the same tick, and since the rollouts only
+  // download on play(), a clip that stalls to buffer holds its partner until it's moving
+  // again, then the partner picks up from the same frame.
+  var GALLERY_PAIR_SLACK_S = 0.1;
+  function galPair(a, b) {
+    a.partner = b; b.partner = a; b.pairFollower = true;
+    [[a, b], [b, a]].forEach(function (p) {
+      var x = p[0], y = p[1];
+      x.addEventListener('waiting', function () { if (x.paused || y.paused) return; y.held = true; y.pause(); });
+      x.addEventListener('playing', function () {
+        if (!y.held) return;
+        y.held = false;
+        try { if (Math.abs(y.currentTime - x.currentTime) > GALLERY_PAIR_SLACK_S) y.currentTime = x.currentTime; } catch (e) {}
+        safePlay(y);
+      });
+    });
   }
   function galTile(src, tag, opts) {
     opts = opts || {};
