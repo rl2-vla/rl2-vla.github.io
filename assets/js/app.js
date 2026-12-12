@@ -352,7 +352,7 @@
       var p1x = bx + px * headW, p1y = by + py * headW, p2x = bx - px * headW, p2y = by - py * headW;
       els.push(S('line', { 'class': 'hbar-anno', x1: ax, x2: tx, y1: ay, y2: ty, stroke: grp.gainColor, strokeWidth: 2.6, strokeLinecap: 'round' }));
       els.push(S('polygon', { 'class': 'hbar-anno', points: tx + ',' + ty + ' ' + p1x + ',' + p1y + ' ' + p2x + ',' + p2y, fill: grp.gainColor }));
-      els.push(S('text', { 'class': 'hbar-anno', x: tx + 8, y: gyc + 5, textAnchor: 'start', fontSize: 14, fontFamily: "'Chakra Petch'", fontWeight: 700, fill: grp.gainColor }, ['+' + grp.gain.toFixed(1) + '%']));
+      els.push(S('text', { 'class': 'hbar-anno', x: tx + 8, y: gyc + 5, textAnchor: 'start', fontSize: mob ? 28 : 14, fontFamily: "'Chakra Petch'", fontWeight: 700, fill: grp.gainColor }, ['+' + grp.gain.toFixed(1) + '%']));
     });
     els.push(S('line', { x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph, stroke: '#111111', strokeWidth: 1.5 }));
     return h('div', { style: { width: '100%' } }, [S('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', style: { display: 'block', overflow: 'visible' } }, els)]);
