@@ -543,8 +543,8 @@
             h('div', { style: { fontFamily: "'Chakra Petch'", fontSize: '10.5px', color: '#404040', marginTop: '3px', letterSpacing: '0.06em', textTransform: 'uppercase' }, html: piSafe(it.env) })
           ]),
           h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '7px' } }, [
-            galStatRow('Rephrase', it.base, '#E27B33', 'RL<sup>2</sup> (Compose-Adaptive)', it.ours, '#1A8341'),
-            (tab === 'ood_env' && it.compose != null) ? galStatRow('RL<sup>2</sup> (Compose-Always)', it.compose, '#29A9DF', 'RL<sup>2</sup> (Compose-Adaptive)', it.ours, '#1A8341') : null
+            galStatRow('Rephrase', it.base, '#E27B33', 'RL<sup>2</sup> (Adaptive)', it.ours, '#1A8341'),
+            (tab === 'ood_env' && it.compose != null) ? galStatRow('RL<sup>2</sup> (Always)', it.compose, '#29A9DF', 'RL<sup>2</sup> (Adaptive)', it.ours, '#1A8341') : null
           ])
         ]),
         methods
