@@ -203,7 +203,8 @@
     var gw = pw / ng, bandPad = gw * 0.16, innerW = gw - bandPad * 2, bw = innerW / ns, ymax = cfg.ymax;
     var y = function (v) { return m.t + ph - (v / ymax) * ph; }, els = [], nt = cfg.ticks || 5;
     var lblFs = mob ? 16.5 : 11;
-    if (mob && (state.activeBench === 'openvla_indomain' || /^polaris/.test(state.activeBench))) lblFs /= 1.5;
+    if (mob && state.activeBench === 'openvla_indomain') lblFs /= 1.5;
+    if (mob && /^polaris/.test(state.activeBench)) lblFs /= 1.2;
     for (var i = 0; i <= nt; i++) { var tk = ymax / nt * i, yy = y(tk);
       els.push(S('line', { x1: m.l, x2: m.l + pw, y1: yy, y2: yy, stroke: 'rgba(17,17,17,0.09)', strokeWidth: 1 }));
       els.push(S('text', { x: m.l - 9, y: yy + (mob ? 5.5 : 4), textAnchor: 'end', fontSize: mob ? 16.5 : 11, fill: '#737373', fontFamily: "'Chakra Petch'" }, [Math.round(tk)])); }
