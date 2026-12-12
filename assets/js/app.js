@@ -41,15 +41,15 @@
     },
     gallery: {
       ood_prompt: [
-        { task: 'Pan Cleaning', env: 'Simulation · π₀.₅', base: 24.7, ours: 33.3,
+        { task: 'Pan Cleaning', env: 'PolaRiS · π₀.₅', base: 24.7, ours: 33.3,
           rephrase: 'ood_prompt/sim/pan_cleaning/REPHRASE_Pan_Cleaning_speedx3.mp4',
           adaptive: 'ood_prompt/sim/pan_cleaning/ADAPTIVE_COMPOSE_Pan_Cleaning_speedx3.mp4',
           plot: 'ood_prompt/sim/pan_cleaning/CP_ADAPTIVE_COMPOSE_Pan_Cleaning_speedx3.mp4' },
-        { task: 'Apple in Drawer', env: 'Simulation · π₀', base: 77.3, ours: 82.7,
+        { task: 'Apple in Drawer', env: 'Google Robot · π₀', base: 77.3, ours: 82.7,
           rephrase: 'ood_prompt/sim/apple_in_drawer/REPHRASE_Apple_in_Drawer.mp4',
           adaptive: 'ood_prompt/sim/apple_in_drawer/ADAPTIVE_COMPOSE_Apple_in_Drawer.mp4',
           plot: 'ood_prompt/sim/apple_in_drawer/CP_ADAPTIVE_COMPOSE_Apple_in_Drawer.mp4' },
-        { task: 'Spoon on Towel', env: 'Simulation · π₀', base: 36.0, ours: 50.7,
+        { task: 'Spoon on Towel', env: 'WidowX · π₀', base: 36.0, ours: 50.7,
           rephrase: 'ood_prompt/sim/spoon_on_towel/REPHRASE_Spoon_on_Towel_speedx1.mp4',
           adaptive: 'ood_prompt/sim/spoon_on_towel/ADAPTIVE_COMPOSE_Spoon_on_Towel_speedx1.mp4',
           plot: 'ood_prompt/sim/spoon_on_towel/CP_ADAPTIVE_COMPOSE_Spoon_on_Towel_speedx1.mp4' },
@@ -63,12 +63,12 @@
           plot: 'ood_prompt/real/cube_in_toolbox/CP_ADAPTIVE_COMPOSE_Cube_in_Toolbox_speedx8.mp4' }
       ],
       ood_env: [
-        { task: 'Toy Dinosaur on Towel', env: 'Simulation · π₀', base: 49.3, ours: 53.3, compose: 46,
+        { task: 'Toy Dinosaur on Towel', env: 'WidowX · π₀', base: 49.3, ours: 53.3, compose: 46,
           rephrase: 'ood_env/sim/dino_on_towel/REPHRASE_sim_Dino_in_Toolbox_speedx5.mp4',
           composeAlways: 'ood_env/sim/dino_on_towel/COMPOSE_ALWAYS_sim_Dino_in_Toolbox_speedx5.mp4',
           adaptive: 'ood_env/sim/dino_on_towel/ADAPTIVE_COMPOSE_sim_Dino_in_Toolbox_speedx5.mp4',
           plot: 'ood_env/sim/dino_on_towel/CP_ADAPTIVE_COMPOSE_sim_Dino_in_Toolbox_speedx5.mp4' },
-        { task: 'Close Grey Drawer', env: 'Simulation · π₀', base: 72.0, ours: 82.7, compose: 72.0,
+        { task: 'Close Grey Drawer', env: 'Google Robot · π₀', base: 72.0, ours: 82.7, compose: 72.0,
           rephrase: 'ood_env/sim/close_grey_drawer/REPHRASE_Close_Grey_Drawer.mp4',
           composeAlways: 'ood_env/sim/close_grey_drawer/COMPOSE_ALWAYS_Close_Grey_Drawer.mp4',
           adaptive: 'ood_env/sim/close_grey_drawer/ADAPTIVE_COMPOSE_Close_Grey_Drawer.mp4',
