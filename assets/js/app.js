@@ -4,15 +4,15 @@
   /* ---------- data ---------- */
   var DATA = {
     benchmarks: {
-      openvla_indomain: { title: 'OpenVLA · In-Domain SIMPLER', ymax: 100, series: ['Vanilla', 'Repeated', 'RL² (Compose-Always)', 'RL² (Compose-Adaptive)'],
+      openvla_indomain: { title: 'OpenVLA · In-Domain SIMPLER', ymax: 80, series: ['Vanilla', 'Repeated', 'RL² (Compose-Always)', 'RL² (Compose-Adaptive)'],
         tasks: { 'Eggplant in Basket': [53.3, 75.3, 80.7, 77.3], 'Stack Cubes': [33.3, 42.7, 27.3, 44], 'Spoon on Towel': [43.3, 27.3, 30, 46.7], 'Carrot on Plate': [17.3, 15.3, 19.3, 22.7], 'Average': [36.8, 40.2, 39.3, 47.7] },
         std: { 'Eggplant in Basket': [4.2, 6.4, 1.2, 3.1], 'Stack Cubes': [3.1, 3.1, 6.4, 6.0], 'Spoon on Towel': [4.2, 9.9, 5.3, 8.1], 'Carrot on Plate': [3.1, 2.3, 4.2, 3.1], 'Average': [2.3, 2.5, 1.6, 2.4] } },
-      pi0_indomain_ood_prompt: { title: 'π₀ · In-Domain SIMPLER (OOD Prompt)', ymax: 100, series: ['Vanilla', 'Rephrase', 'RL² (Compose-Always)', 'RL² (Compose-Adaptive)'],
-        tasks: { 'Eggplant in Basket': [74.0, 90.7, 91.3, 93.3], 'Stack Cubes': [13.3, 28.7, 38.7, 40.7], 'Spoon on Towel': [24.7, 36.0, 50.7, 50.7], 'Carrot on Plate': [48.7, 45.3, 50.7, 56.7], 'Average': [40.2, 50.2, 57.8, 60.4] },
-        std: { 'Eggplant in Basket': [6.0, 5.8, 3.1, 3.1], 'Stack Cubes': [3.1, 5.0, 5.8, 2.3], 'Spoon on Towel': [5.0, 7.2, 6.4, 6.1], 'Carrot on Plate': [4.2, 4.2, 7.0, 12.2], 'Average': [4.6, 5.6, 1.6, 5.9] } },
-      pi0_ood_env: { title: 'π₀ · Out-of-Domain SIMPLER Environments', ymax: 70, series: ['Vanilla', 'Rephrase', 'RL² (Compose-Always)', 'RL² (Compose-Adaptive)'],
-        tasks: { 'Orange Juice on Plate': [31.3, 35.3, 41.3, 43.3], 'Spoon on Towel (Google)': [46.0, 44.7, 54.0, 59.3], 'Tape Measure in Basket': [18.7, 52.0, 44.7, 59.3], 'Toy Dinosaur on Towel': [48.0, 49.3, 46.0, 53.3], 'Average': [36.0, 45.3, 46.5, 53.8] },
-        std: { 'Orange Juice on Plate': [2.3, 6.4, 6.1, 8.1], 'Spoon on Towel (Google)': [2.3, 3.1, 4.0, 6.4], 'Tape Measure in Basket': [8.3, 3.1, 3.5, 6.4], 'Toy Dinosaur on Towel': [3.5, 3.1, 3.5, 6.4], 'Average': [0.5, 1.5, 1.8, 3.2] } },
+      pi0_indomain_ood_prompt: { title: 'π₀ · In-Domain SIMPLER (OOD Prompt)', ymax: 60, ticks: 6, series: ['Vanilla', 'CoVer (Rephrase)', 'VLS-Lite', 'RL² (Compose-Always)', 'RL² (Compose-Adaptive)'],
+        tasks: { 'WidowX': [40.2, 50.2, 57.7, 57.8, 60.3], 'Google Robot': [19.0, 54.8, 43.3, 51.5, 60.5] },
+        std: { 'WidowX': [0.8, 4.6, 2.3, 1.6, 1.6], 'Google Robot': [0.5, 4.6, 1.6, 0.9, 1.5] } },
+      pi0_ood_env: { title: 'π₀ · Out-of-Domain SIMPLER Environments', ymax: 60, ticks: 6, series: ['Vanilla', 'CoVer (Rephrase)', 'VLS-Lite', 'RL² (Compose-Always)', 'RL² (Compose-Adaptive)'],
+        tasks: { 'WidowX': [36.0, 45.3, 48.8, 46.5, 53.8], 'Google Robot': [11.8, 31.8, 36.2, 34.3, 39.8] },
+        std: { 'WidowX': [0.5, 1.5, 4.4, 1.8, 3.2], 'Google Robot': [0.6, 4.5, 1.6, 2.5, 1.5] } },
       polaris_S: { title: 'π₀.₅ · PolaRiS (OOD Prompt)', ymax: 80, series: ['Vanilla', 'Rephrase', 'RL² (Compose-Always)', 'RL² (Compose-Adaptive)'],
         tasks: { 'Move Latte Cup': [18.7, 48.7, 55.3, 66.0], 'Tape into Container': [12.7, 22.0, 22.0, 28.7], 'Pan Cleaning': [11.5, 24.7, 24.0, 33.3], 'Average': [14.3, 31.8, 33.8, 42.7] },
         std: { 'Move Latte Cup': [2.3, 11.0, 3.1, 3.5], 'Tape into Container': [3.0, 5.3, 5.3, 1.2], 'Pan Cleaning': [4.3, 8.1, 4.0, 7.0], 'Average': [2.0, 3.4, 1.7, 2.3] } },
@@ -45,6 +45,10 @@
           rephrase: 'ood_prompt/sim/pan_cleaning/REPHRASE_Pan_Cleaning_speedx3.mp4',
           adaptive: 'ood_prompt/sim/pan_cleaning/ADAPTIVE_COMPOSE_Pan_Cleaning_speedx3.mp4',
           plot: 'ood_prompt/sim/pan_cleaning/CP_ADAPTIVE_COMPOSE_Pan_Cleaning_speedx3.mp4' },
+        { task: 'Apple in Drawer', env: 'Simulation · π₀', base: 77.3, ours: 82.7,
+          rephrase: 'ood_prompt/sim/apple_in_drawer/REPHRASE_Apple_in_Drawer.mp4',
+          adaptive: 'ood_prompt/sim/apple_in_drawer/ADAPTIVE_COMPOSE_Apple_in_Drawer.mp4',
+          plot: 'ood_prompt/sim/apple_in_drawer/CP_ADAPTIVE_COMPOSE_Apple_in_Drawer.mp4' },
         { task: 'Spoon on Towel', env: 'Simulation · π₀', base: 36.0, ours: 50.7,
           rephrase: 'ood_prompt/sim/spoon_on_towel/REPHRASE_Spoon_on_Towel_speedx1.mp4',
           adaptive: 'ood_prompt/sim/spoon_on_towel/ADAPTIVE_COMPOSE_Spoon_on_Towel_speedx1.mp4',
@@ -64,6 +68,11 @@
           composeAlways: 'ood_env/sim/dino_on_towel/COMPOSE_ALWAYS_sim_Dino_in_Toolbox_speedx5.mp4',
           adaptive: 'ood_env/sim/dino_on_towel/ADAPTIVE_COMPOSE_sim_Dino_in_Toolbox_speedx5.mp4',
           plot: 'ood_env/sim/dino_on_towel/CP_ADAPTIVE_COMPOSE_sim_Dino_in_Toolbox_speedx5.mp4' },
+        { task: 'Close Grey Drawer', env: 'Simulation · π₀', base: 72.0, ours: 82.7, compose: 72.0,
+          rephrase: 'ood_env/sim/close_grey_drawer/REPHRASE_Close_Grey_Drawer.mp4',
+          composeAlways: 'ood_env/sim/close_grey_drawer/COMPOSE_ALWAYS_Close_Grey_Drawer.mp4',
+          adaptive: 'ood_env/sim/close_grey_drawer/ADAPTIVE_COMPOSE_Close_Grey_Drawer.mp4',
+          plot: 'ood_env/sim/close_grey_drawer/CP_ADAPTIVE_COMPOSE_Close_Grey_Drawer.mp4' },
         { task: 'Tape in Toolbox', env: 'Real robot · π₀', base: 36.7, ours: 53.3, compose: 33.3,
           rephrase: 'ood_env/real/tape_in_toolbox/REPHRASE_Tape_in_Toolbox_speedx5.mp4',
           composeAlways: 'ood_env/real/tape_in_toolbox/COMPOSE_ALWAYS_Tape_in_Toolbox_speedx5.mp4',
@@ -126,13 +135,13 @@
   var BIBTEX = '@article{tan2026rl2,\n  title   = {RL$^2$-VLA: Adaptive RL Latent Compositional Steering with Test-Time Scaling for Vision-Language-Action Models},\n  author  = {Derek Ming Siang Tan and Shailesh Shailesh and Srikrishna Iyer and William Wei Jie Teo and Yuanliang Ju and Qiao Gu and Guillaume Sartoretti},\n  year    = {2026},\n  journal = {arXiv preprint arXiv:2607.26991}\n}';
 
   var TOC = [['overview', 'Overview'], ['abstract', 'Abstract'], ['demo', 'RL² in Action'], ['method', 'Method'], ['results', 'Results'], ['gallery', 'Task Gallery'], ['conclusion', 'Limitations'], ['bibtex', 'BibTeX']];
-  var BENCH_TABS = [['polaris_S', 'π₀.₅ · OOD Prompt'], ['pi0_indomain_ood_prompt', 'π₀ · OOD Prompt'], ['pi0_ood_env', 'π₀ · OOD Env'], ['openvla_indomain', 'OpenVLA · In-Domain'], ['real_indomain', 'Real · OOD Prompt'], ['real_ood', 'Real · OOD Env']];
+  var BENCH_TABS = [['pi0_indomain_ood_prompt', 'π₀ · OOD Prompt'], ['pi0_ood_env', 'π₀ · OOD Env'], ['polaris_S', 'π₀.₅ · OOD Prompt'], ['openvla_indomain', 'OpenVLA · In-Domain'], ['real_indomain', 'Real · OOD Prompt'], ['real_ood', 'Real · OOD Env']];
 
   /* ---------- state ---------- */
-  var state = { activeBench: 'polaris_S', benchHidden: {}, scalingHidden: {}, samplesHidden: {}, galleryTab: 'ood_prompt', grown: false, activeSection: 'overview', lineHover: null };
+  var state = { activeBench: 'pi0_ood_env', benchHidden: {}, scalingHidden: {}, samplesHidden: {}, galleryTab: 'ood_prompt', grown: false, activeSection: 'overview', lineHover: null };
 
   /* ---------- color helpers ---------- */
-  function colorFor(n) { if (/adaptive/i.test(n)) return '#1A8341'; if (/compose/i.test(n)) return '#29A9DF'; if (/rephrase/i.test(n)) return '#E27B33'; if (/repeated/i.test(n)) return '#E27B33'; if (/vanilla/i.test(n)) return '#1C6488'; return '#8A8A85'; }
+  function colorFor(n) { if (/adaptive/i.test(n)) return '#1A8341'; if (/compose/i.test(n)) return '#29A9DF'; if (/rephrase/i.test(n)) return '#E27B33'; if (/repeated/i.test(n)) return '#E27B33'; if (/vanilla/i.test(n)) return '#1C6488'; if (/vls/i.test(n)) return '#A02B93'; return '#8A8A85'; }
   function scaleColor(n) { if (/ours/i.test(n)) return '#1B7A1B'; return { Repeated: '#1565C0', Residual: '#808080', Rephrase: '#DB4800', RL: '#CBB703', RLT: '#6A1B9A', Concat: '#217ACB', RBF: '#9E6651' }[n] || '#8A8A85'; }
   function scaleDash(n) { return (n === 'Concat' || n === 'Residual' || n === 'RL') ? '6 4' : '0'; }
 
@@ -185,7 +194,7 @@
     var W = 760, H = 440, m = { l: 44, r: 14, t: 24, b: 72 };
     var pw = W - m.l - m.r, ph = H - m.t - m.b, names = Object.keys(cfg.tasks), ng = names.length, ns = cfg.series.length;
     var gw = pw / ng, bandPad = gw * 0.16, innerW = gw - bandPad * 2, bw = innerW / ns, ymax = cfg.ymax;
-    var y = function (v) { return m.t + ph - (v / ymax) * ph; }, els = [], nt = 5;
+    var y = function (v) { return m.t + ph - (v / ymax) * ph; }, els = [], nt = cfg.ticks || 5;
     for (var i = 0; i <= nt; i++) { var tk = ymax / nt * i, yy = y(tk);
       els.push(S('line', { x1: m.l, x2: m.l + pw, y1: yy, y2: yy, stroke: 'rgba(17,17,17,0.09)', strokeWidth: 1 }));
       els.push(S('text', { x: m.l - 9, y: yy + 4, textAnchor: 'end', fontSize: 11, fill: '#737373', fontFamily: "'Chakra Petch'" }, [Math.round(tk)])); }
@@ -194,7 +203,7 @@
       cfg.series.forEach(function (sn, si) {
         if (state.benchHidden[sn]) return;
         var v = cfg.tasks[nm][si], col = colorFor(sn), bx = gx + si * bw, bh = (v / ymax) * ph, by = m.t + ph - bh, ours = /adaptive/i.test(sn);
-        var sd = (cfg.std && cfg.std[nm]) ? cfg.std[nm][si] : 0, ecx = bx + bw / 2, eTop = y(Math.min(ymax, v + sd)), labelY = sd > 0 ? eTop - 4 : by - 4;
+        var sd = (cfg.std && cfg.std[nm]) ? cfg.std[nm][si] : 0, ecx = bx + bw / 2, eTop = y(v + sd), labelY = sd > 0 ? eTop - 4 : by - 4;
         els.push(S('rect', { 'class': 'bar', x: bx + 1, y: by, width: Math.max(bw - 2, 1), height: bh, rx: 2.5, fill: col, style: { cursor: 'pointer' },
           onMouseMove: (function (nm, sn, v, col, sd) { return function (e) { showTip(e, nm, [{ name: sn, val: v + '% ± ' + sd, color: col }]); }; })(nm, sn, v, col, sd), onMouseLeave: hideTip }));
         if (sd > 0) {
@@ -203,7 +212,7 @@
           els.push(S('line', { 'class': 'bar-anno', x1: ecx - cap, x2: ecx + cap, y1: eTop, y2: eTop, stroke: '#111111', strokeWidth: 1.1, 'stroke-opacity': 0.62 }));
           els.push(S('line', { 'class': 'bar-anno', x1: ecx - cap, x2: ecx + cap, y1: eBot, y2: eBot, stroke: '#111111', strokeWidth: 1.1, 'stroke-opacity': 0.62 }));
         }
-        if (state.grown) els.push(S('text', { 'class': 'bar-anno', x: bx + bw / 2, y: labelY, textAnchor: 'middle', fontSize: 8.5, fontFamily: "'Chakra Petch'", fill: ours ? '#1A8341' : '#525252', fontWeight: ours ? 700 : 600 }, [v]));
+        if (state.grown) els.push(S('text', { 'class': 'bar-anno', x: bx + bw / 2, y: labelY, textAnchor: 'middle', fontSize: 11, fontFamily: "'Chakra Petch'", fill: ours ? '#1A8341' : '#525252', fontWeight: ours ? 700 : 600 }, [v]));
       });
       wrap(nm, 13).forEach(function (ln, li) { els.push(S('text', { x: m.l + gi * gw + gw / 2, y: m.t + ph + 19 + li * 13, textAnchor: 'middle', fontSize: 11, fill: '#404040', fontFamily: "'DM Sans'" }, [ln])); });
     });
@@ -272,7 +281,7 @@
     });
     var chart = $('bench-chart'); clear(chart);
     chart.className = state.grown ? 'bench-grown' : '';
-    chart.appendChild(barChart({ tasks: bench.tasks, series: bench.series, ymax: bench.ymax, std: bench.std }));
+    chart.appendChild(barChart({ tasks: bench.tasks, series: bench.series, ymax: bench.ymax, ticks: bench.ticks, std: bench.std }));
   }
 
   /* combined test-time scaling — its own block under the benchmark card */
